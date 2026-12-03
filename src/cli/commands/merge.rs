@@ -56,12 +56,10 @@ fn run_merge(
         if !git::branch_exists(branch)? {
             return Err(Error::Other(format!("Branch '{branch}' does not exist")));
         }
-        let main_canon = main_repo
-            .canonicalize()
-            .unwrap_or_else(|_| main_repo.to_path_buf());
+        let main_canon = dunce::canonicalize(main_repo).unwrap_or_else(|_| main_repo.to_path_buf());
         let conflict = git::list_worktrees()?.into_iter().find(|wt| {
             wt.branch.as_deref() == Some(branch.as_str())
-                && wt.path.canonicalize().unwrap_or_else(|_| wt.path.clone()) != main_canon
+                && dunce::canonicalize(&wt.path).unwrap_or_else(|_| wt.path.clone()) != main_canon
         });
         if let Some(wt) = conflict {
             return Err(Error::Other(format!(

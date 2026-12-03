@@ -171,7 +171,8 @@ impl Config {
         let base_dir = Self::base_dir()?;
         // Canonicalize base_dir to resolve the macOS /var -> /private/var symlink
         // and keep it consistent with the canonicalized paths git worktree list returns.
-        let base_dir = base_dir.canonicalize().unwrap_or(base_dir);
+        // dunce avoids Windows verbatim (\\?\) paths, which git cannot handle.
+        let base_dir = dunce::canonicalize(&base_dir).unwrap_or(base_dir);
         let workspaces_dir = base_dir.join("workspaces");
 
         let global = Self::load_global(&base_dir)?;

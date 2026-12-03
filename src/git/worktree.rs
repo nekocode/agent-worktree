@@ -103,7 +103,7 @@ pub fn move_worktree(old_path: &Path, new_path: &Path) -> Result<()> {
 
     // Resolve before the rename: afterwards the old path is gone, and the
     // recorded core.worktree values are relative to its resolved location.
-    let old_real = old_path.canonicalize()?;
+    let old_real = dunce::canonicalize(old_path)?;
     std::fs::rename(old_path, new_path)?;
 
     if let Err(e) = repair_moved_worktree(new_path, &old_real, &submodules) {
@@ -121,7 +121,7 @@ pub fn move_worktree(old_path: &Path, new_path: &Path) -> Result<()> {
 /// Kept apart from `move_worktree` as its error boundary: every step here is
 /// fallible, and each failure needs the same rename-back rollback.
 fn repair_moved_worktree(new_path: &Path, old_real: &Path, submodules: &[PathBuf]) -> Result<()> {
-    let new_real = new_path.canonicalize()?;
+    let new_real = dunce::canonicalize(new_path)?;
 
     // Run from inside the moved tree: repair then finds both ends of the
     // broken link itself, so no path argument is needed.

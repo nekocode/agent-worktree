@@ -24,7 +24,7 @@ pub type Result<T> = std::result::Result<T, Error>;
 /// Canonicalizing fails on a path that no longer exists; the raw value is the
 /// fallback, since nothing resolved can equal a path that isn't there anyway.
 pub(crate) fn real_path(path: &Path) -> PathBuf {
-    path.canonicalize().unwrap_or_else(|_| path.to_path_buf())
+    dunce::canonicalize(path).unwrap_or_else(|_| path.to_path_buf())
 }
 
 /// Safe Path -> &str conversion, replacing .to_str().unwrap()

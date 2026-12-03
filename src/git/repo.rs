@@ -29,7 +29,7 @@ pub fn repo_root() -> Result<PathBuf> {
     };
 
     // Canonicalize to resolve symlinks
-    let git_dir = git_dir.canonicalize().map_err(|_| Error::NotInRepo)?;
+    let git_dir = dunce::canonicalize(&git_dir).map_err(|_| Error::NotInRepo)?;
 
     // Find the .git directory and return its parent
     let git_dir = if git_dir.ends_with(".git") {
@@ -156,8 +156,8 @@ pub fn branch_exists(name: &str) -> Result<bool> {
 pub fn is_cwd_inside(path: &Path) -> bool {
     std::env::current_dir()
         .ok()
-        .and_then(|cwd| cwd.canonicalize().ok())
-        .and_then(|cwd| path.canonicalize().ok().map(|p| cwd.starts_with(p)))
+        .and_then(|cwd| dunce::canonicalize(cwd).ok())
+        .and_then(|cwd| dunce::canonicalize(path).ok().map(|p| cwd.starts_with(p)))
         .unwrap_or(false)
 }
 
